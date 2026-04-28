@@ -1,0 +1,70 @@
+{
+  "passport_templates": {
+    "VALID": {
+      "doc_type": "PASSPORT",
+      "issuing_country": "Australia",
+      "issue_date": "2020-03-15",
+      "expiry_date": "2030-03-15",
+      "mrz_verified": true,
+      "photo_match_confidence": 0.94,
+      "tamper_detected": false,
+      "quality_score": 0.92
+    },
+    "EXPIRED": {
+      "doc_type": "PASSPORT",
+      "issuing_country": "Australia",
+      "issue_date": "2015-01-10",
+      "expiry_date": "2025-01-10",
+      "mrz_verified": true,
+      "photo_match_confidence": 0.88,
+      "tamper_detected": false,
+      "quality_score": 0.75,
+      "flags": ["DOCUMENT_EXPIRED"]
+    }
+  },
+  "payslip_templates": {
+    "EMPLOYED_FULL_TIME": {
+      "doc_type": "PAYSLIP",
+      "employer_abn_verified": true,
+      "pay_frequency": "FORTNIGHTLY",
+      "ytd_income_consistent": true,
+      "superannuation_deducted": true,
+      "employment_start_date": "2022-06-01",
+      "authenticity_confidence": 0.96
+    },
+    "SELF_EMPLOYED": {
+      "doc_type": "TAX_RETURN",
+      "ato_prefill_matched": true,
+      "income_consistency_score": 0.78,
+      "years_provided": 2,
+      "accountant_signed": true,
+      "authenticity_confidence": 0.85,
+      "flags": ["VARIABLE_INCOME"]
+    }
+  },
+  "bank_statement_templates": {
+    "HEALTHY": {
+      "doc_type": "BANK_STATEMENT",
+      "period_months": 3,
+      "avg_closing_balance": 18500,
+      "salary_credits_consistent": true,
+      "overdrawn_days": 0,
+      "dishonours": 0,
+      "gambling_transactions": 0,
+      "unusual_large_credits": 0,
+      "authenticity_confidence": 0.97
+    },
+    "STRESSED": {
+      "doc_type": "BANK_STATEMENT",
+      "period_months": 3,
+      "avg_closing_balance": 450,
+      "salary_credits_consistent": true,
+      "overdrawn_days": 18,
+      "dishonours": 4,
+      "gambling_transactions": 12,
+      "unusual_large_credits": 0,
+      "authenticity_confidence": 0.94,
+      "flags": ["FINANCIAL_STRESS", "GAMBLING_DETECTED"]
+    }
+  }
+}

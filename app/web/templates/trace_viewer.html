@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Trace {{ trace_id[:8] }} — AgenticBank{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex items-center gap-2 text-slate-500 text-sm">
+  <a href="/" class="hover:text-white">Dashboard</a>
+  <span>›</span>
+  <span class="text-white">Trace <code class="text-blue-400">{{ trace_id[:8] }}...</code></span>
+</div>
+
+<div id="trace-detail">
+  <div class="text-slate-500 text-center py-12">Loading trace...</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const TRACE_ID = "{{ trace_id }}";
+
+async function loadTrace() {
+  const r = await fetch(`/api/traces/${TRACE_ID}`);
+  if (!r.ok) { document.getElementById('trace-detail').innerHTML = '<div class="text-red-400 text-center">Trace not found</div>'; return; }
+  const t = await r.json();
+
+  document.getElementById('trace-detail').innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-5">
+        <div class="bg-slate-900 border border-slate-800 rounded p-5">
+          <h1 class="text-xl font-bold text-white mb-1">${t.agent_name}</h1>
+          <div class="text-slate-500 text-sm">${t.agent_layer} · Policy: <span class="text-purple-400">${t.policy_key}</span></div>
+          ${t.workflow_run_id ? `<a href="/workflows/${t.workflow_run_id}" class="text-blue-400 text-xs hover:underline mt-1 block">← Back to workflow ${t.workflow_run_id.substring(0,8)}...</a>` : ''}
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-900 border border-slate-800 rounded p-4">
+            <div class="text-slate-500 text-xs mb-1">Decision</div>
+            <div class="decision-${t.decision} decision-badge border text-lg px-2 py-1 rounded font-bold inline-block">${t.decision}</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded p-4">
+            <div class="text-slate-500 text-xs mb-1">Confidence</div>
+            <div class="text-2xl font-bold ${t.confidence > 0.8 ? 'text-green-400' : t.confidence > 0.6 ? 'text-yellow-400' : 'text-red-400'}">${(t.confidence * 100).toFixed(0)}%</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded p-4">
+            <div class="text-slate-500 text-xs mb-1">Duration</div>
+            <div class="text-white font-semibold text-lg">${t.duration_ms}ms</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded p-4">
+            <div class="text-slate-500 text-xs mb-1">Tokens</div>
+            <div class="text-white font-semibold text-lg">${(t.tokens_used||0).toLocaleString()}</div>
+          </div>
+        </div>
+
+        ${t.validated ? `
+          <div class="bg-slate-900 border border-slate-800 rounded p-4">
+            <div class="text-slate-500 text-xs mb-2">2ND LINE VALIDATION</div>
+            <div class="decision-${t.validation_result} decision-badge border text-sm px-2 py-1 rounded font-bold inline-block">${t.validation_result}</div>
+          </div>
+        ` : '<div class="bg-slate-900 border border-slate-800 rounded p-4 text-slate-500 text-sm">Awaiting 2nd line validation...</div>'}
+
+        ${t.tool_calls?.length ? `
+          <div class="bg-slate-900 border border-slate-800 rounded p-4">
+            <div class="text-slate-500 text-xs mb-3">TOOL CALLS (${t.tool_calls.length})</div>
+            <div class="space-y-2">
+              ${t.tool_calls.map((tc, i) => `
+                <div class="bg-slate-800 border border-slate-700 rounded p-2">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-cyan-400 font-mono text-xs font-bold">${tc.tool}</span>
+                    <span class="text-slate-500 text-xs">iteration ${tc.iteration}</span>
+                  </div>
+                  <details class="text-xs">
+                    <summary class="text-slate-500 cursor-pointer hover:text-white">Input / Result</summary>
+                    <div class="mt-1 grid grid-cols-2 gap-2">
+                      <div>
+                        <div class="text-slate-600 mb-0.5">Input</div>
+                        <pre class="text-slate-400 text-xs overflow-auto max-h-24">${JSON.stringify(tc.input, null, 2)}</pre>
+                      </div>
+                      <div>
+                        <div class="text-slate-600 mb-0.5">Result</div>
+                        <pre class="text-slate-300 text-xs overflow-auto max-h-24">${JSON.stringify(tc.result, null, 2)}</pre>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="bg-slate-900 border border-slate-800 rounded p-4">
+          <div class="text-slate-500 text-xs mb-2">STRUCTURED OUTPUT</div>
+          <pre class="text-slate-300 text-xs overflow-y-auto max-h-64">${JSON.stringify(t.output, null, 2)}</pre>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded p-4">
+          <div class="text-slate-500 text-xs mb-2">INPUTS</div>
+          <pre class="text-slate-400 text-xs overflow-y-auto max-h-48">${JSON.stringify(t.inputs, null, 2)}</pre>
+        </div>
+      </div>
+
+      <div>
+        <div class="bg-slate-900 border border-slate-800 rounded p-5 h-full">
+          <div class="text-slate-500 text-xs mb-3">AGENT REASONING — Chain of Thought</div>
+          <div class="text-slate-200 text-sm leading-relaxed whitespace-pre-wrap">${t.reasoning || 'No reasoning recorded'}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+loadTrace();
+</script>
+{% endblock %}

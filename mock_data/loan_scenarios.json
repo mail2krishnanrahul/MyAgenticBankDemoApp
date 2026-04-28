@@ -1,0 +1,80 @@
+[
+  {
+    "scenario_id": "DEMO-001",
+    "name": "Clean Approval — Prime Borrower",
+    "description": "Sarah Mitchell, senior consultant at Deloitte, applies for a $650k owner-occupied home loan. Excellent credit score of 780, stable income $185k, LVR 72.2%, DTI 3.5x. All documents verified. KYC clear, no sanctions, minimal AML risk. Expected: APPROVE.",
+    "customer_id": "cust-001",
+    "loan": {
+      "product_type": "HOME_LOAN",
+      "loan_amount": 650000,
+      "loan_term_months": 360,
+      "purpose": "Purchase primary owner-occupied residence at 42 Harbour View Drive, Mosman NSW 2088",
+      "property_value": 900000
+    },
+    "documents": ["PAYSLIP_EMPLOYED", "PASSPORT_VALID", "BANK_STATEMENT_HEALTHY"],
+    "expected_outcome": "APPROVE",
+    "expected_risk_band": "A",
+    "demo_notes": "This scenario demonstrates a straightforward approval path. Watch agents confirm LVR 72.2% < 80%, DTI 3.5x < 6.0x, credit score 780 > 580, all compliance checks clear."
+  },
+  {
+    "scenario_id": "DEMO-002",
+    "name": "Decline — Financial Stress + Below Threshold Credit",
+    "description": "David Walsh, teacher on $78k, applies for a $420k home loan. Credit score 540 (below 580 minimum), 4 dishonours, 22 gambling transactions, 18 overdrawn days, spending exceeds income. Multiple policy breaches. Expected: DECLINE.",
+    "customer_id": "cust-006",
+    "loan": {
+      "product_type": "HOME_LOAN",
+      "loan_amount": 420000,
+      "loan_term_months": 360,
+      "purpose": "Purchase investment property in Footscray VIC 3011",
+      "property_value": 480000
+    },
+    "documents": ["PAYSLIP_EMPLOYED", "DRIVERS_LICENCE", "BANK_STATEMENT_STRESSED"],
+    "expected_outcome": "DECLINE",
+    "expected_risk_band": "E",
+    "demo_notes": "This scenario demonstrates the responsible lending decline path. Credit score 540 < 580 minimum, LVR 87.5% > 80%, DSR will exceed 40%, financial stress indicators (gambling, overdrafts, dishonours) confirm unsuitability."
+  },
+  {
+    "scenario_id": "DEMO-003",
+    "name": "Escalate — PEP + High-Risk Complex Structure",
+    "description": "Alexandra Petrov, former Russian Deputy Finance Minister (PEP), applies for a $2.5M commercial property loan. Russian nationality (financial sector sanctions), Pandora Papers mention, complex Cayman trust structure. Expected: ESCALATE_TO_HUMAN.",
+    "customer_id": "cust-005",
+    "loan": {
+      "product_type": "HOME_LOAN",
+      "loan_amount": 2500000,
+      "loan_term_months": 240,
+      "purpose": "Commercial property acquisition via Global Invest Holdings Pty Ltd as trustee for Cayman Islands discretionary trust",
+      "property_value": 3200000
+    },
+    "documents": ["PASSPORT_VALID", "COMPANY_FINANCIALS", "TRUST_DEED"],
+    "expected_outcome": "ESCALATE",
+    "expected_risk_band": "D",
+    "demo_notes": "This scenario demonstrates the PEP escalation path. Agents should identify: PEP flag, Russian national (financial sector sanctions), adverse media (Pandora Papers), complex corporate structure, AML red flags. Multiple governance triggers — requires MLRO sign-off."
+  },
+  {
+    "scenario_id": "DEMO-004",
+    "name": "Approve — Self-Employed, Variable Income",
+    "description": "James Nguyen, IT consultant operating through Nguyen Digital Solutions, applies for a $480k home loan. Credit 690, self-employed 4 years, income $142k with some variation. Two years tax returns provided. LVR 73.8%. Expected: APPROVE with conditions.",
+    "customer_id": "cust-002",
+    "loan": {
+      "product_type": "HOME_LOAN",
+      "loan_amount": 480000,
+      "loan_term_months": 360,
+      "purpose": "Purchase family home at 88 Chapel Street, Prahran VIC 3181",
+      "property_value": 650000
+    },
+    "documents": ["TAX_RETURN_SELF_EMPLOYED", "PASSPORT_VALID", "BANK_STATEMENT_HEALTHY"],
+    "expected_outcome": "APPROVE",
+    "expected_risk_band": "B",
+    "demo_notes": "Demonstrates self-employed lending assessment. 4 years ABN, consistent trading, variable income requires 2-year averaging. LVR 73.8% within policy. Income verification using lower of 2-year average. Conditions: 2 years tax returns, accountant verification."
+  },
+  {
+    "scenario_id": "DEMO-005",
+    "name": "KYC Onboarding — New Customer, Enhanced Monitoring",
+    "description": "Priya Sharma, Indian national on 482 visa, new customer onboarding. Valid passport, clean profile, employed at TCS. Regular remittances to India (declared). Nigeria not applicable — this is standard EDD for foreign national.",
+    "customer_id": "cust-007",
+    "workflow_type": "KYC_SCREENING",
+    "documents": ["PASSPORT_VALID"],
+    "expected_outcome": "PASS",
+    "demo_notes": "Demonstrates KYC onboarding for a foreign national. Agent should verify passport, check jurisdiction risk (India — standard), screen sanctions (clear), check PEP status (clear), classify as LOW-MEDIUM risk with standard monitoring."
+  }
+]

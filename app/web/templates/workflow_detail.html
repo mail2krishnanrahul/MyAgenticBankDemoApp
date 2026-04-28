@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+{% block title %}Workflow {{ run_id[:8] }} — AgenticBank{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex items-center gap-2 text-slate-500 text-sm">
+  <a href="/" class="hover:text-white transition-colors">Dashboard</a>
+  <span>›</span>
+  <span class="text-white">Workflow <code class="text-blue-400">{{ run_id[:8] }}...</code></span>
+</div>
+
+<!-- Workflow Header -->
+<div id="workflow-header" class="bg-slate-900 border border-slate-800 rounded p-5 mb-6">
+  <div class="animate-pulse">
+    <div class="h-6 w-48 bg-slate-700 rounded mb-2"></div>
+    <div class="h-4 w-96 bg-slate-800 rounded"></div>
+  </div>
+</div>
+
+<!-- Agent Pipeline Visualiser -->
+<div class="bg-slate-900 border border-slate-800 rounded mb-6">
+  <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+    <h2 class="font-semibold text-white">Agent Pipeline</h2>
+    <span class="text-xs text-slate-500">Click any step to view decision trace</span>
+  </div>
+  <div id="pipeline" class="p-5 space-y-3">
+    <div class="text-slate-500 text-center py-6">Loading pipeline...</div>
+  </div>
+</div>
+
+<!-- Trace Detail Panel -->
+<div id="trace-panel" class="hidden bg-slate-900 border border-slate-800 rounded">
+  <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+    <h2 class="font-semibold text-white">Decision Trace Detail</h2>
+    <button onclick="document.getElementById('trace-panel').classList.add('hidden')" class="text-slate-500 hover:text-white">✕</button>
+  </div>
+  <div id="trace-content" class="p-5"></div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const RUN_ID = "{{ run_id }}";
+
+const AGENTS_META = {
+  'LoanOriginationAgent':     { icon: '📋', layer: 'L2 Lending',      color: 'blue' },
+  'DocumentVerificationAgent':{ icon: '📄', layer: 'L2 Lending',      color: 'blue' },
+  'KYCAgent':                 { icon: '🪪', layer: 'L2 Compliance',   color: 'cyan' },
+  'SanctionsAgent':           { icon: '🛡', layer: 'L2 Compliance',   color: 'cyan' },
+  'AMLAgent':                 { icon: '🔍', layer: 'L2 Compliance',   color: 'cyan' },
+  'CreditAssessmentAgent':    { icon: '💳', layer: 'L2 Lending',      color: 'blue' },
+  'LoanAdvisorAgent':         { icon: '🤝', layer: 'L1 CX',           color: 'purple' },
+  'ValidatorAgent':           { icon: '✅', layer: 'L5 Governance',   color: 'yellow' },
+  'AuditorAgent':             { icon: '📊', layer: 'L5 Governance',   color: 'yellow' },
+};
+
+async function loadWorkflow() {
+  const r = await fetch(`/api/workflows/${RUN_ID}`);
+  if (!r.ok) { document.getElementById('workflow-header').innerHTML = '<div class="text-red-400">Workflow not found</div>'; return; }
+  const data = await r.json();
+  renderHeader(data);
+  renderPipeline(data.steps);
+}
+
+function renderHeader(data) {
+  const dec = data.final_decision || data.status;
+  const duration = data.total_duration_ms ? `${(data.total_duration_ms/1000).toFixed(1)}s` : '—';
+  document.getElementById('workflow-header').innerHTML = `
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="flex items-center gap-3 mb-2">
+          <span class="decision-${dec} decision-badge border text-sm px-3 py-1 rounded font-bold">${dec || 'RUNNING'}</span>
+          <h1 class="text-xl font-bold text-white">${data.workflow_type.replace('_', ' ')}</h1>
+        </div>
+        <div class="text-slate-400 text-sm">Run ID: <code class="text-blue-400">${data.id}</code></div>
+        <div class="text-slate-400 text-sm mt-1">
+          ${data.total_agents_invoked} agents · ${duration} total · Started ${data.created_at ? new Date(data.created_at).toLocaleString() : '—'}
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-slate-500 text-xs mb-1">Status</div>
+        <div class="text-lg font-bold ${data.status === 'COMPLETED' ? 'text-green-400' : data.status === 'ESCALATED' ? 'text-orange-400' : 'text-blue-400'}">${data.status}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPipeline(steps) {
+  const el = document.getElementById('pipeline');
+  if (!steps || !steps.length) { el.innerHTML = '<div class="text-slate-500 text-center py-6">No steps recorded</div>'; return; }
+
+  el.innerHTML = steps.map((step, i) => {
+    const meta = AGENTS_META[step.agent_name] || { icon: '⚡', layer: step.agent_layer, color: 'slate' };
+    const dec = step.decision || step.status;
+    const conf = step.confidence ? `${(step.confidence * 100).toFixed(0)}%` : '—';
+    const dur = step.duration_ms ? `${step.duration_ms}ms` : '—';
+    const isGov = step.agent_layer.includes('GOVERNANCE');
+
+    return `
+      ${isGov && i > 0 ? '<div class="border-t border-slate-800 my-4 flex items-center gap-2"><span class="text-slate-500 text-xs">↓ Governance Layer</span></div>' : ''}
+      <div class="agent-card ${step.status === 'RUNNING' ? 'running' : ''} bg-slate-800 border border-slate-700 rounded-lg p-4 cursor-pointer hover:border-blue-600 transition-all"
+           onclick="loadTrace('${step.trace_id}')">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${meta.icon}</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-white">${step.agent_name}</span>
+                <span class="text-xs text-${meta.color}-400 bg-${meta.color}-950 border border-${meta.color}-900 px-1.5 py-0.5 rounded">${meta.layer}</span>
+                <span class="text-xs text-slate-500">Step ${step.step_order}</span>
+              </div>
+              <div class="text-slate-500 text-xs mt-0.5">${dur} · Confidence: ${conf}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="decision-${dec} decision-badge border text-xs px-2 py-0.5 rounded font-bold">${dec || 'RUNNING'}</span>
+            ${step.trace_id ? '<span class="text-slate-500 text-xs">view trace →</span>' : ''}
+          </div>
+        </div>
+        ${step.error_message ? `<div class="mt-2 text-red-400 text-xs border border-red-900 bg-red-950 rounded p-2">${step.error_message}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadTrace(traceId) {
+  if (!traceId) return;
+  const r = await fetch(`/api/traces/${traceId}`);
+  if (!r.ok) return;
+  const t = await r.json();
+
+  const panel = document.getElementById('trace-panel');
+  const content = document.getElementById('trace-content');
+  panel.classList.remove('hidden');
+
+  const meta = AGENTS_META[t.agent_name] || { icon: '⚡' };
+
+  content.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Left: Summary -->
+      <div class="space-y-4">
+        <div>
+          <div class="text-slate-500 text-xs mb-2">AGENT</div>
+          <div class="text-lg font-bold text-white">${meta.icon} ${t.agent_name}</div>
+          <div class="text-slate-500 text-xs mt-1">
+            Layer: ${t.agent_layer} · Policy: ${t.policy_key}
+            ${t.validated ? ` · Validated: <span class="text-${t.validation_result === 'COMPLIANT' ? 'green' : 'orange'}-400">${t.validation_result}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-800 rounded p-3">
+            <div class="text-slate-500 text-xs mb-1">Decision</div>
+            <div class="decision-${t.decision} decision-badge border text-sm px-2 py-1 rounded font-bold inline-block">${t.decision}</div>
+          </div>
+          <div class="bg-slate-800 rounded p-3">
+            <div class="text-slate-500 text-xs mb-1">Confidence</div>
+            <div class="text-xl font-bold ${t.confidence > 0.8 ? 'text-green-400' : t.confidence > 0.6 ? 'text-yellow-400' : 'text-red-400'}">${(t.confidence * 100).toFixed(0)}%</div>
+          </div>
+          <div class="bg-slate-800 rounded p-3">
+            <div class="text-slate-500 text-xs mb-1">Duration</div>
+            <div class="text-white font-semibold">${t.duration_ms}ms</div>
+          </div>
+          <div class="bg-slate-800 rounded p-3">
+            <div class="text-slate-500 text-xs mb-1">Tokens Used</div>
+            <div class="text-white font-semibold">${t.tokens_used?.toLocaleString()}</div>
+          </div>
+        </div>
+
+        ${t.output?.flags?.length ? `
+          <div>
+            <div class="text-slate-500 text-xs mb-2">FLAGS</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${t.output.flags.map(f => `<span class="bg-orange-950 border border-orange-800 text-orange-300 text-xs px-2 py-0.5 rounded">${f}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${t.escalated ? `
+          <div class="bg-orange-950 border border-orange-800 rounded p-3">
+            <div class="text-orange-300 font-semibold text-xs mb-1">⚠ ESCALATED</div>
+            <div class="text-orange-200 text-sm">${t.escalation_reason || 'Escalation triggered'}</div>
+          </div>
+        ` : ''}
+
+        <div>
+          <div class="text-slate-500 text-xs mb-2">OUTPUT</div>
+          <pre class="bg-slate-800 border border-slate-700 rounded p-3 text-xs text-slate-300 max-h-48 overflow-y-auto">${JSON.stringify(t.output, null, 2)}</pre>
+        </div>
+      </div>
+
+      <!-- Right: Reasoning -->
+      <div>
+        <div class="text-slate-500 text-xs mb-2">REASONING (Chain of Thought)</div>
+        <div class="bg-slate-800 border border-slate-700 rounded p-4 text-sm text-slate-300 leading-relaxed max-h-96 overflow-y-auto whitespace-pre-wrap">${t.reasoning || 'No reasoning recorded'}</div>
+
+        ${t.tool_calls?.length ? `
+          <div class="mt-4">
+            <div class="text-slate-500 text-xs mb-2">TOOL CALLS (${t.tool_calls.length})</div>
+            <div class="space-y-1.5">
+              ${t.tool_calls.map(tc => `
+                <div class="bg-slate-800 border border-slate-700 rounded px-3 py-2">
+                  <details>
+                    <summary class="flex items-center gap-2 cursor-pointer">
+                      <span class="text-cyan-400 font-mono text-xs font-bold">${tc.tool}</span>
+                      <span class="text-slate-500 text-xs">iter ${tc.iteration}</span>
+                    </summary>
+                    <div class="mt-2 grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <div class="text-slate-600 mb-0.5">Input</div>
+                        <pre class="text-slate-400 overflow-auto max-h-20">${JSON.stringify(tc.input, null, 2)}</pre>
+                      </div>
+                      <div>
+                        <div class="text-slate-600 mb-0.5">Result</div>
+                        <pre class="text-slate-300 overflow-auto max-h-20">${JSON.stringify(tc.result, null, 2)}</pre>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="mt-4">
+          <div class="text-slate-500 text-xs mb-2">INPUTS</div>
+          <pre class="bg-slate-800 border border-slate-700 rounded p-3 text-xs text-slate-400 max-h-48 overflow-y-auto">${JSON.stringify(t.inputs, null, 2)}</pre>
+        </div>
+      </div>
+    </div>
+  `;
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─── Auto-poll while running ───────────────────────────────────────────────────
+let _pollTimer = null;
+
+function startPolling() {
+  if (_pollTimer) return;
+  _pollTimer = setInterval(async () => {
+    const r = await fetch(`/api/workflows/${RUN_ID}`);
+    if (!r.ok) return;
+    const data = await r.json();
+    renderHeader(data);
+    renderPipeline(data.steps || []);
+    if (data.status !== 'RUNNING') {
+      clearInterval(_pollTimer);
+      _pollTimer = null;
+    }
+  }, 3000);
+}
+
+window.addEventListener('agent-event', (e) => {
+  const data = e.detail;
+  if (data.workflow_run_id === RUN_ID) {
+    setTimeout(loadWorkflow, 500);
+  }
+});
+
+loadWorkflow();
+startPolling();
+</script>
+{% endblock %}

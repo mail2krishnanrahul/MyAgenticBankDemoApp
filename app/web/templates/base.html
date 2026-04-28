@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}AgenticBank{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <style>
+    @keyframes pulse-ring { 0%,100%{opacity:1} 50%{opacity:.4} }
+    @keyframes slide-in { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+    @keyframes fade-in { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .pulse-ring { animation: pulse-ring 2s ease-in-out infinite; }
+    .slide-in { animation: slide-in 0.3s ease-out; }
+    .fade-in { animation: fade-in 0.4s ease-out; }
+    .agent-card { transition: all 0.3s ease; }
+    .running { box-shadow: 0 0 0 3px rgba(59,130,246,.5); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    .decision-APPROVE, .decision-CLEAR, .decision-PASS, .decision-COMPLIANT, .decision-VERIFIED { background-color: #064e3b; color: #34d399; border-color: #059669; }
+    .decision-DECLINE, .decision-FAIL, .decision-MATCH, .decision-NON_COMPLIANT { background-color: #450a0a; color: #f87171; border-color: #dc2626; }
+    .decision-ESCALATE, .decision-ESCALATE_TO_HUMAN, .decision-POTENTIAL_MATCH, .decision-FLAGGED, .decision-CONDITIONAL_APPROVE { background-color: #431407; color: #fb923c; border-color: #ea580c; }
+    .decision-RUNNING { background-color: #1e3a5f; color: #60a5fa; border-color: #2563eb; }
+    .decision-PENDING { background-color: #1e293b; color: #94a3b8; border-color: #475569; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="h-full bg-slate-950 text-slate-100 font-mono text-sm">
+
+<!-- Navigation -->
+<nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+  <div class="max-w-screen-2xl mx-auto px-4 flex items-center gap-6 h-14">
+    <a href="/" class="flex items-center gap-2 font-bold text-base text-white">
+      <span class="text-blue-400">⬡</span> AgenticBank
+      <span class="text-xs font-normal text-slate-500 ml-1">AUTONOMOUS INSTITUTION</span>
+    </a>
+    <div class="flex-1"></div>
+    <a href="/" class="nav-link {% if request.url.path == '/' %}text-blue-400{% else %}text-slate-400 hover:text-white{% endif %} transition-colors">Dashboard</a>
+    <a href="/governance" class="nav-link {% if request.url.path == '/governance' %}text-blue-400{% else %}text-slate-400 hover:text-white{% endif %} transition-colors">Governance</a>
+    <a href="/policies" class="nav-link {% if request.url.path == '/policies' %}text-blue-400{% else %}text-slate-400 hover:text-white{% endif %} transition-colors">Policies</a>
+    <div id="live-indicator" class="flex items-center gap-1.5 text-xs text-slate-500">
+      <span class="w-2 h-2 rounded-full bg-slate-600" id="live-dot"></span>
+      <span id="live-label">connecting...</span>
+    </div>
+  </div>
+</nav>
+
+<div class="max-w-screen-2xl mx-auto px-4 py-6">
+  {% block content %}{% endblock %}
+</div>
+
+<!-- Live Activity Feed (global) -->
+<div id="activity-feed" class="fixed bottom-4 right-4 w-80 max-h-96 overflow-y-auto space-y-1 pointer-events-none z-40"></div>
+
+<script>
+// ─── Global SSE Connection ──────────────────────────────────────────────────
+const liveDot = document.getElementById('live-dot');
+const liveLabel = document.getElementById('live-label');
+const feed = document.getElementById('activity-feed');
+
+let evtSource;
+
+function connectSSE() {
+  evtSource = new EventSource('/api/stream');
+
+  evtSource.onopen = () => {
+    liveDot.className = 'w-2 h-2 rounded-full bg-green-400 pulse-ring';
+    liveLabel.textContent = 'live';
+  };
+
+  evtSource.onerror = () => {
+    liveDot.className = 'w-2 h-2 rounded-full bg-red-500';
+    liveLabel.textContent = 'reconnecting...';
+    setTimeout(connectSSE, 3000);
+  };
+
+  evtSource.onmessage = (e) => {
+    try {
+      const data = JSON.parse(e.data);
+      if (data.event_type === 'heartbeat') return;
+      handleGlobalEvent(data);
+    } catch {}
+  };
+}
+
+function handleGlobalEvent(data) {
+  // Toast notification
+  const colors = {
+    'agent.started': 'border-blue-600 bg-blue-950',
+    'agent.completed': 'border-green-600 bg-green-950',
+    'agent.escalated': 'border-orange-600 bg-orange-950',
+    'agent.failed': 'border-red-600 bg-red-950',
+    'workflow.started': 'border-purple-600 bg-purple-950',
+    'workflow.completed': 'border-emerald-600 bg-emerald-950',
+    'governance.validated': 'border-cyan-600 bg-cyan-950',
+  };
+  const color = colors[data.event_type] || 'border-slate-600 bg-slate-900';
+
+  const toast = document.createElement('div');
+  toast.className = `pointer-events-auto border rounded px-3 py-2 text-xs slide-in ${color}`;
+  toast.innerHTML = `
+    <div class="font-semibold text-slate-200">${data.agent_name}</div>
+    <div class="text-slate-400">${data.event_type.replace('.', ' › ')}</div>
+    ${data.data?.decision ? `<div class="mt-0.5">Decision: <span class="font-bold text-white">${data.data.decision}</span></div>` : ''}
+  `;
+  feed.prepend(toast);
+  setTimeout(() => toast.remove(), 8000);
+
+  // Dispatch for page-specific handlers
+  window.dispatchEvent(new CustomEvent('agent-event', { detail: data }));
+}
+
+connectSSE();
+</script>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

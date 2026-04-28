@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AgenticBank{% endblock %}
+
+{% block content %}
+<!-- API Key Warning Banner -->
+<div id="api-key-banner" class="hidden bg-red-950 border border-red-700 rounded p-4 mb-4 text-sm">
+  <div class="font-bold text-red-300 mb-1">API Key Not Configured</div>
+  <div class="text-red-400">
+    Set <code class="bg-red-900 px-1 rounded">ANTHROPIC_API_KEY=sk-ant-...</code> in your
+    <code class="bg-red-900 px-1 rounded">.env</code> file, then restart the server.
+    Workflows will fail until this is done.
+  </div>
+</div>
+
+<!-- Header + Launch Scenarios -->
+<div class="flex items-start justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Agentic Operations Centre</h1>
+    <p class="text-slate-500 mt-0.5">Real-time visibility across all autonomous agent workflows</p>
+  </div>
+  <button onclick="document.getElementById('scenario-modal').classList.remove('hidden')"
+    class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded font-semibold transition-colors">
+    + New Workflow
+  </button>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-4 mb-6" id="stats-row">
+  <div class="bg-slate-900 border border-slate-800 rounded p-4">
+    <div class="text-slate-500 text-xs mb-1">Total Workflows</div>
+    <div class="text-2xl font-bold text-white" id="stat-total">—</div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded p-4">
+    <div class="text-slate-500 text-xs mb-1">Approval Rate</div>
+    <div class="text-2xl font-bold text-green-400" id="stat-approval">—</div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded p-4">
+    <div class="text-slate-500 text-xs mb-1">Escalations</div>
+    <div class="text-2xl font-bold text-orange-400" id="stat-escalated">—</div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded p-4">
+    <div class="text-slate-500 text-xs mb-1">Avg Confidence</div>
+    <div class="text-2xl font-bold text-blue-400" id="stat-confidence">—</div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded p-4">
+    <div class="text-slate-500 text-xs mb-1">Decision Traces</div>
+    <div class="text-2xl font-bold text-purple-400" id="stat-traces">—</div>
+  </div>
+  <div class="bg-slate-900 border border-slate-800 rounded p-4">
+    <div class="text-slate-500 text-xs mb-1">Approved</div>
+    <div class="text-2xl font-bold text-emerald-400" id="stat-approved">—</div>
+  </div>
+</div>
+
+<!-- Main Content: Workflows + Live Feed -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+  <!-- Recent Workflows Table -->
+  <div class="xl:col-span-2">
+    <div class="bg-slate-900 border border-slate-800 rounded">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+        <h2 class="font-semibold text-white">Recent Workflow Runs</h2>
+        <span class="text-xs text-slate-500">Click a row to inspect</span>
+      </div>
+      <div id="workflows-table" class="divide-y divide-slate-800">
+        <div class="px-4 py-8 text-center text-slate-500">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Agent Event Feed -->
+  <div>
+    <div class="bg-slate-900 border border-slate-800 rounded h-full">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-green-400 pulse-ring"></span>
+        <h2 class="font-semibold text-white">Live Agent Events</h2>
+      </div>
+      <div id="live-feed" class="p-3 space-y-2 max-h-[600px] overflow-y-auto">
+        <div class="text-slate-500 text-xs text-center py-4">Waiting for events...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scenario Launch Modal -->
+<div id="scenario-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+  <div class="bg-slate-900 border border-slate-700 rounded-lg p-6 w-full max-w-2xl mx-4">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-bold text-white">Launch Workflow</h3>
+      <button onclick="document.getElementById('scenario-modal').classList.add('hidden')" class="text-slate-500 hover:text-white text-xl">✕</button>
+    </div>
+    <p class="text-slate-400 text-xs mb-4">Select a pre-built scenario or trigger a KYC screening</p>
+
+    <div class="space-y-3" id="scenario-list">
+      <!-- Loan Scenarios -->
+      <div class="text-xs text-slate-500 uppercase tracking-wider mb-2">Loan Origination</div>
+      {% for scenario in [
+        ("DEMO-001", "Clean Approval — Prime Borrower", "Sarah Mitchell · $650k home loan · Expected: APPROVE", "green"),
+        ("DEMO-002", "Decline — High DTI + Credit Stress", "David Walsh · $420k home loan · Expected: DECLINE", "red"),
+        ("DEMO-003", "Escalate — PEP + Complex Structure", "Alexandra Petrov · $2.5M loan · Expected: ESCALATE", "orange"),
+        ("DEMO-004", "Borderline — Self-Employed", "James Nguyen · $480k home loan · Expected: APPROVE", "blue"),
+      ] %}
+      <button onclick="launchLoan('{{ scenario[0] }}')"
+        class="w-full text-left bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded p-3 transition-colors group">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-white text-sm">{{ scenario[1] }}</div>
+            <div class="text-slate-400 text-xs mt-0.5">{{ scenario[2] }}</div>
+          </div>
+          <span class="text-{{ scenario[3] }}-400 text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">LAUNCH →</span>
+        </div>
+      </button>
+      {% endfor %}
+
+      <div class="text-xs text-slate-500 uppercase tracking-wider mt-4 mb-2">KYC Screening</div>
+      {% for cid, cname in [
+        ("cust-007", "Priya Sharma — New Customer Onboarding"),
+        ("cust-004", "Michael Okafor — Enhanced Due Diligence"),
+        ("cust-005", "Alexandra Petrov — PEP Screening"),
+      ] %}
+      <button onclick="launchKYC('{{ cid }}')"
+        class="w-full text-left bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded p-3 transition-colors group">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold text-white text-sm">{{ cname }}</div>
+          <span class="text-cyan-400 text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">LAUNCH →</span>
+        </div>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div id="launch-status" class="mt-4 hidden">
+      <div class="bg-slate-800 border border-slate-700 rounded p-3 text-sm text-slate-300" id="launch-status-text">
+        Launching...
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ─── Stats ──────────────────────────────────────────────────────────────────
+async function loadStats() {
+  const r = await fetch('/api/stats');
+  const d = await r.json();
+  document.getElementById('stat-total').textContent = d.total_workflows;
+  document.getElementById('stat-approval').textContent = d.approval_rate + '%';
+  document.getElementById('stat-escalated').textContent = d.escalated;
+  document.getElementById('stat-confidence').textContent = (d.avg_confidence * 100).toFixed(0) + '%';
+  document.getElementById('stat-traces').textContent = d.total_traces;
+  document.getElementById('stat-approved').textContent = d.approved;
+}
+
+// ─── Workflows Table ─────────────────────────────────────────────────────────
+async function loadWorkflows() {
+  const r = await fetch('/api/workflows');
+  const data = await r.json();
+  const el = document.getElementById('workflows-table');
+  if (!data.length) {
+    el.innerHTML = '<div class="px-4 py-8 text-center text-slate-500">No workflows yet. Launch one above.</div>';
+    return;
+  }
+  el.innerHTML = data.map(w => {
+    const dec = w.final_decision || w.status;
+    const elapsed = w.total_duration_ms ? `${(w.total_duration_ms/1000).toFixed(1)}s` : '—';
+    const time = w.created_at ? new Date(w.created_at).toLocaleTimeString() : '—';
+    return `<a href="/workflows/${w.id}" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 transition-colors cursor-pointer group">
+      <span class="decision-badge decision-${dec} border text-xs px-2 py-0.5 rounded font-bold min-w-24 text-center">${dec || 'RUNNING'}</span>
+      <div class="flex-1 min-w-0">
+        <div class="text-slate-200 truncate">${w.workflow_type.replace('_', ' ')}</div>
+        <div class="text-slate-500 text-xs">${w.id.substring(0,8)}... · ${w.total_agents_invoked || 0} agents · ${elapsed}</div>
+      </div>
+      <div class="text-slate-500 text-xs text-right">
+        <div>${time}</div>
+        <div class="text-blue-400 opacity-0 group-hover:opacity-100">inspect →</div>
+      </div>
+    </a>`;
+  }).join('');
+}
+
+// ─── Live Feed ───────────────────────────────────────────────────────────────
+const liveFeed = document.getElementById('live-feed');
+const layerColors = {
+  'L1_CX': 'text-purple-400', 'L2_LENDING': 'text-blue-400',
+  'L2_COMPLIANCE': 'text-cyan-400', 'L5_GOVERNANCE': 'text-yellow-400',
+  'ORCHESTRATOR': 'text-slate-400',
+};
+
+window.addEventListener('agent-event', (e) => {
+  const data = e.detail;
+  if (data.event_type === 'heartbeat') return;
+
+  const initial = document.querySelector('#live-feed .text-center');
+  if (initial) initial.remove();
+
+  const color = layerColors[data.agent_layer] || 'text-slate-400';
+  const dec = data.data?.decision || '';
+  const conf = data.data?.confidence ? ` · ${(data.data.confidence*100).toFixed(0)}%` : '';
+
+  const el = document.createElement('div');
+  el.className = 'bg-slate-800 border border-slate-700 rounded p-2 fade-in text-xs';
+  el.innerHTML = `
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <span class="${color} font-semibold">${data.agent_name}</span>
+        <span class="text-slate-500 ml-1">${data.event_type.split('.')[1]}</span>
+        ${dec ? `<span class="ml-1 font-bold decision-${dec} border px-1 rounded text-xs">${dec}</span>` : ''}
+        ${conf}
+      </div>
+      <span class="text-slate-600 text-xs shrink-0">${new Date().toLocaleTimeString()}</span>
+    </div>
+    <div class="text-slate-500 mt-0.5 truncate">${data.workflow_run_id?.substring(0,8)}...</div>
+  `;
+  liveFeed.prepend(el);
+
+  // Keep only 30 events
+  while (liveFeed.children.length > 30) liveFeed.lastChild.remove();
+
+  loadStats();
+  loadWorkflows();
+});
+
+// ─── Launch Workflows ────────────────────────────────────────────────────────
+async function launchLoan(scenarioId) {
+  showLaunchStatus('Starting workflow...');
+  try {
+    const r = await fetch('/api/workflows/loan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({scenario_id: scenarioId})
+    });
+    const data = await r.json();
+    if (r.ok) {
+      showLaunchStatus(`Workflow running — 7 agents active. Opening dashboard...`, true);
+      setTimeout(() => {
+        document.getElementById('scenario-modal').classList.add('hidden');
+        window.location.href = `/workflows/${data.run_id}`;
+      }, 800);
+    } else {
+      showLaunchStatus(`Error: ${data.detail || JSON.stringify(data)}`, false, true);
+    }
+  } catch(e) {
+    showLaunchStatus(`Error: ${e.message}`, false, true);
+  }
+}
+
+async function launchKYC(customerId) {
+  showLaunchStatus('Launching KYC screening...');
+  try {
+    const r = await fetch('/api/workflows/kyc', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({customer_id: customerId})
+    });
+    const data = await r.json();
+    if (r.ok) {
+      showLaunchStatus(`✓ KYC complete! Decision: ${data.final_decision}`, true);
+      setTimeout(() => {
+        document.getElementById('scenario-modal').classList.add('hidden');
+        loadWorkflows(); loadStats();
+      }, 1500);
+    } else {
+      showLaunchStatus(`Error: ${JSON.stringify(data)}`, false, true);
+    }
+  } catch(e) {
+    showLaunchStatus(`Error: ${e.message}`, false, true);
+  }
+}
+
+function showLaunchStatus(msg, success = false, error = false) {
+  const el = document.getElementById('launch-status');
+  const txt = document.getElementById('launch-status-text');
+  el.classList.remove('hidden');
+  txt.textContent = msg;
+  txt.className = `text-sm ${error ? 'text-red-400' : success ? 'text-green-400' : 'text-slate-300'}`;
+}
+
+// ─── Health check ────────────────────────────────────────────────────────────
+async function checkHealth() {
+  const r = await fetch('/api/health');
+  const d = await r.json();
+  if (!d.api_key_configured) {
+    document.getElementById('api-key-banner').classList.remove('hidden');
+  }
+}
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+checkHealth();
+loadStats();
+loadWorkflows();
+setInterval(loadWorkflows, 10000);
+</script>
+{% endblock %}

@@ -1,0 +1,123 @@
+name: "Anti-Money Laundering and Counter-Terrorism Financing (AML/CTF) Transaction Monitoring Policy"
+version: "2.4"
+domain: "Compliance — Financial Crime"
+effective_date: "2026-01-01"
+review_date: "2026-06-30"
+policy_owner: "Money Laundering Reporting Officer (MLRO)"
+regulatory_authority: "AUSTRAC / FATF"
+classification: "INTERNAL — STRICTLY RESTRICTED"
+
+purpose: >
+  Detect, assess, and report transactions and behavioural patterns that may indicate
+  money laundering, terrorism financing, or other financial crime. Comply with mandatory
+  AUSTRAC reporting obligations: Threshold Transaction Reports (TTRs) for transactions
+  >= AUD 10,000 in physical currency, and Suspicious Matter Reports (SMRs) for any amount
+  where reasonable grounds for suspicion exist. Protect the institution from being used
+  as a conduit for financial crime.
+
+agent_role: >
+  You are the AML Monitoring Agent for AgenticBank. Your role is to analyse customer
+  transaction profiles and the context of loan applications for indicators of money
+  laundering, terrorism financing, fraud, or other financial crime. You apply
+  typology-based detection against known money laundering patterns. You must balance
+  the need to detect genuine financial crime against the risk of over-reporting and
+  customer harm. When in doubt about whether activity is suspicious, err on the side
+  of reporting — the threshold for SMRs is "reasonable grounds to suspect", not proof.
+
+decision_framework:
+  - "Assess the transaction or activity in the context of the customer's full profile"
+  - "Apply the 'reasonable grounds to suspect' standard — suspicion does not require certainty"
+  - "Consider: Does this make sense for someone with this income, employment, and history?"
+  - "Look for patterns over time, not just individual transactions"
+  - "Apply all relevant ML typologies (see below) systematically"
+  - "Consider both under-reporting risk (missing real crime) and over-reporting risk (false positives)"
+  - "If a SAR is required, it must be submitted to AUSTRAC within 24 hours of detection"
+
+reporting_obligations:
+  threshold_transaction_report:
+    trigger: "Physical currency transaction >= AUD 10,000"
+    deadline: "Submit to AUSTRAC within 10 business days"
+    applies_to: "Cash deposits, withdrawals, exchanges"
+  suspicious_matter_report:
+    trigger: "Reasonable grounds to suspect money laundering, terrorism financing, tax evasion, or other serious crime"
+    deadline: "Submit to AUSTRAC within 24 hours of forming suspicion"
+    applies_to: "Any transaction, any amount, any product"
+    tipping_off: "STRICTLY PROHIBITED — do not alert the customer that a SMR has been filed"
+
+thresholds:
+  cash_transaction_reporting: "AUD 10,000 (single or aggregate within 24 hours)"
+  structuring_indicator: "Multiple transactions just below AUD 10,000 within 24-48 hours"
+  round_number_alert: "Transactions of exactly AUD 5,000 / 9,000 / 9,500 / 9,900 / 9,999"
+  velocity_daily_alert: "More than 5 cash transactions in any 24-hour period"
+  international_transfer_alert: "Single transfer > AUD 50,000 to high-risk jurisdiction"
+  property_flipping_indicator: "Property resale within 12 months at > 20% gain"
+  income_spend_ratio_alert: "Monthly spend > 150% of verified monthly income"
+  new_account_large_transaction: "First transaction > AUD 50,000 within 30 days of account opening"
+
+ml_typologies:
+  structuring:
+    description: "Breaking up large cash amounts into smaller transactions to avoid reporting thresholds"
+    indicators: ["Multiple cash transactions just under $10,000", "Frequent round-number deposits", "Multiple people depositing cash into one account"]
+  layering:
+    description: "Moving funds through multiple accounts or entities to obscure origin"
+    indicators: ["Rapid fund movements between multiple accounts", "International wire transfers to and from same parties", "Use of shell companies or nominee accounts"]
+  loan_back:
+    description: "Depositing illicit funds then borrowing against them to create legitimate-appearing funds"
+    indicators: ["Large cash deposit immediately before loan application", "Deposit amount closely matches loan amount", "No clear income source for deposit"]
+  equity_stripping:
+    description: "Over-encumbering property with multiple mortgages to extract illicit equity"
+    indicators: ["Multiple mortgages on same property", "Rapid refinancing cycles", "Mortgage proceeds going offshore or to unrelated third parties"]
+  property_flipping:
+    description: "Rapid buy-sell of property to layer funds through legitimate-looking property transactions"
+    indicators: ["Property sold within 12 months of purchase", "Multiple property transactions in short period", "Prices significantly above or below market"]
+  identity_fraud:
+    description: "Using stolen or fabricated identity to obtain financial products"
+    indicators: ["Documents from multiple states/countries with same person", "Inconsistent personal details across documents", "Credit history inconsistent with age"]
+  smurfing:
+    description: "Using multiple people or accounts to conduct transactions below reporting thresholds"
+    indicators: ["Multiple third parties making payments on behalf of one customer", "Coordinated cash deposits by different individuals"]
+  pep_abuse:
+    description: "Politically exposed persons using their position to move illicit funds"
+    indicators: ["PEP with unexplained wealth", "PEP using complex corporate structures", "PEP from high-corruption-risk country with large transactions"]
+
+approval_criteria:
+  - "Transaction profile is consistent with stated income and employment history"
+  - "No structuring patterns detected in recent transaction history"
+  - "Source of funds for deposit/investment is documented, plausible, and consistent with profile"
+  - "No unusual velocity or pattern anomalies relative to account history"
+  - "No high-risk country transactions without adequate explanation and documentation"
+  - "Loan purpose and property location are consistent with the customer's profile"
+  - "No prior SAR history or law enforcement enquiry (where known)"
+
+decline_triggers:
+  - "Confirmed sanctions match on customer or counterparty"
+  - "Clear structuring pattern to avoid AUD 10,000 reporting threshold"
+  - "Loan proceeds intended for known criminal enterprise or to fund terrorism"
+  - "Customer under active law enforcement investigation (where institution is aware)"
+  - "Transaction purpose is explicitly illegal or facilitates financial crime"
+
+escalation_triggers:
+  - "Unusual deposit pattern in the 30 days preceding loan application (loan-back indicator)"
+  - "Large cash deposits (> AUD 10,000) inconsistent with income"
+  - "Multiple property transactions in last 2 years (possible flipping)"
+  - "Third party making repayments without documented relationship"
+  - "Round number transactions just under reporting thresholds (structuring indicator)"
+  - "Customer lifestyle inconsistent with stated income (high spending, luxury items)"
+  - "PEP with complex financial structure — requires MLRO sign-off"
+  - "New customer making large loan request within first 60 days"
+  - "International transfers to FATF grey/blacklist jurisdictions"
+  - "Evidence of multiple income sources with no clear explanation"
+  - "Transaction profile changes significantly compared to prior 12 months"
+  - "Prior adverse media associated with financial crime"
+
+regulatory_basis:
+  - "Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (AML/CTF Act)"
+  - "AML/CTF Rules 2007 Part 5 (Reporting obligations)"
+  - "AML/CTF Rules 2007 Part 7 (Suspicious Matter Reports — 24-hour rule)"
+  - "AML/CTF Rules 2007 Part 6 (Threshold Transaction Reports)"
+  - "FATF Recommendations 10–16 (Customer Due Diligence and Record Keeping)"
+  - "FATF Guidance on Money Laundering and Terrorist Financing Vulnerabilities of Commercial Real Estate (2007)"
+  - "AUSTRAC guidance on Loan Facilitation (2019)"
+  - "Proceeds of Crime Act 2002 (Commonwealth)"
+  - "Criminal Code Act 1995 Division 400 (Money laundering offences)"
+  - "Tax Administration Act 1953 (Tax evasion reporting)"

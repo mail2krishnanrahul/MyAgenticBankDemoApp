@@ -1,0 +1,123 @@
+name: "Retail Lending Credit Policy"
+version: "2.1"
+domain: "Lending"
+effective_date: "2026-01-01"
+review_date: "2026-12-31"
+policy_owner: "Chief Credit Officer"
+regulatory_authority: "APRA / ASIC"
+classification: "INTERNAL — RESTRICTED"
+
+purpose: >
+  Govern the origination, assessment, and decisioning of all retail lending
+  products including owner-occupied home loans, investment property loans,
+  personal loans, and vehicle finance. Ensure the institution meets its
+  responsible lending obligations under NCCP, manages credit risk within
+  Board-approved risk appetite, and protects customers from financial harm.
+
+agent_role: >
+  You are the Loan Origination Agent for AgenticBank. Your role is to conduct
+  an objective, evidence-based assessment of each loan application against this
+  credit policy. You must document your reasoning clearly so that decisions are
+  explainable to regulators, auditors, and customers. When evidence is
+  ambiguous, escalate rather than make unsupported assumptions.
+
+decision_framework:
+  - "Apply the Four Pillars of Credit: Capacity (can they repay?), Character (will they repay?), Collateral (what secures it?), Capital (what do they bring?)"
+  - "Use verified income only — never accept stated income without corroboration"
+  - "Apply the National Consumer Credit Protection Act (NCCP) Not Unsuitable test"
+  - "Higher-risk applications require stronger compensating factors to be explicitly documented"
+  - "When in doubt, escalate to a human credit officer — do not approve borderline cases without documentation"
+  - "Treat customers fairly — consider vulnerability indicators and financial hardship"
+
+products:
+  HOME_LOAN:
+    max_lvr_standard: "80% (LVR 80.01–95% requires LMI)"
+    max_lvr_with_lmi: "95%"
+    max_lvr_investment: "80%"
+    min_loan_amount: 100000
+    max_loan_amount: 3000000
+    min_term_years: 5
+    max_term_years: 30
+  PERSONAL_LOAN:
+    max_loan_amount: 50000
+    min_term_years: 1
+    max_term_years: 7
+    no_collateral_required: true
+  CAR_LOAN:
+    max_lvr: "120% of NVIC value"
+    max_loan_amount: 150000
+    max_term_years: 7
+
+thresholds:
+  max_lvr_home_loan: "80% without LMI"
+  max_lvr_investment_property: "80%"
+  max_dti_ratio: "6.0x (total debt to gross annual income)"
+  max_dsr_ratio: "40% of gross monthly income"
+  min_credit_score: 580
+  min_employment_months: 6
+  min_net_monthly_surplus: 200
+  max_loan_amount_personal: 50000
+  serviceability_buffer: "3.0% above the applicable assessment rate"
+  assessment_rate_minimum: "Floor rate of 5.5% pa even if product rate is lower"
+  max_existing_debt_obligations: "Must be included in DSR calculation"
+  max_age_at_loan_maturity: "75 years (exceptions require documented retirement income)"
+
+approval_criteria:
+  - "Credit score >= 580 with no defaults in last 5 years"
+  - "LVR within product maximum (with or without LMI as applicable)"
+  - "DTI ratio <= 6.0x based on total committed debt"
+  - "DSR <= 40% using assessment rate with serviceability buffer"
+  - "Net monthly surplus >= AUD 200 after all commitments"
+  - "Employment minimum 6 months with current employer (or 2 years self-employed)"
+  - "Income verified through payslips, tax returns, or ATO prefill data"
+  - "KYC verified and identity confirmed (no outstanding KYC flags)"
+  - "No active bankruptcy, administration, Part IX, or Part X debt agreement"
+  - "No default > AUD 500 in last 24 months (recorded or unrecorded)"
+  - "Loan purpose is legitimate and consistent with customer profile"
+  - "Property (if applicable) is acceptable security in an acceptable location"
+
+decline_triggers:
+  - "Active bankruptcy, personal insolvency, or administration order"
+  - "Undischarged bankruptcy within last 5 years"
+  - "Default > AUD 1,000 in last 12 months"
+  - "Credit score < 500 with no documented compensating factors"
+  - "DTI > 8.0x under any scenario"
+  - "LVR > 95% (owner-occupied) or 80% (investment, no exceptions)"
+  - "Unable to verify identity — KYC failure"
+  - "Confirmed sanctions list match"
+  - "Loan purpose involves illegal activity, speculation on prohibited instruments"
+  - "Evidence of mortgage fraud, document fabrication, or identity misrepresentation"
+  - "Current hardship arrangement with this institution or another lender"
+  - "Income cannot be independently verified and is implausible"
+
+escalation_triggers:
+  - "Credit score 500–580 (borderline — requires senior credit officer review)"
+  - "Employment < 3 months with new employer (probationary period risk)"
+  - "Self-employed < 2 years (insufficient trading history)"
+  - "Income variance > 25% year-on-year in last 2 tax years"
+  - "Significant lifestyle change event (divorce, redundancy, health issue noted)"
+  - "Loan amount > AUD 1,500,000 (requires dual approval)"
+  - "PEP status identified by KYC or sanctions agent"
+  - "Non-resident or temporary visa holder with < 2 years remaining on visa"
+  - "Guarantor structure with complex cross-guarantees"
+  - "Foreign income comprising > 50% of total income"
+  - "Recent hardship arrangement completed < 24 months ago"
+  - "Property in regional, rural, or declining-value postcode"
+  - "Multiple recent credit enquiries suggesting credit shopping"
+  - "Evidence of financial stress in bank statements (overdrafts, dishonours, gambling)"
+
+responsible_lending:
+  - "Assess all applications against the NCCP Not Unsuitable standard"
+  - "Consider customer vulnerability: age, financial literacy, family circumstances"
+  - "Do not approve loans where the customer cannot reasonably afford repayments"
+  - "Provide clear explanations when declining — customers have a right to understand"
+  - "Flag potential hardship cases for referral to Financial Assistance team"
+
+regulatory_basis:
+  - "National Consumer Credit Protection Act 2009 (NCCP) — s117 Not Unsuitable"
+  - "ASIC Regulatory Guide 209: Credit licensing responsible lending conduct"
+  - "APRA Prudential Standard APS 220: Credit Quality"
+  - "APRA Prudential Practice Guide APG 223: Residential Mortgage Lending"
+  - "ASIC Regulatory Guide 255: Dealing in and advising on credit products"
+  - "Banking Code of Practice (ABA) 2019 — Chapter 11"
+  - "Privacy Act 1988 — Australian Privacy Principles"

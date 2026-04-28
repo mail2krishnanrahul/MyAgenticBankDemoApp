@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Policies — AgenticBank{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-bold text-white">Policies as Executable Prompts</h1>
+  <p class="text-slate-500 mt-0.5">Governance documents transformed into system prompts agents execute against</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+  <!-- Policy List -->
+  <div class="lg:col-span-1">
+    <div class="bg-slate-900 border border-slate-800 rounded">
+      <div class="px-4 py-3 border-b border-slate-800">
+        <h2 class="font-semibold text-white">Active Policies</h2>
+      </div>
+      <div id="policy-nav" class="p-2 space-y-1">
+        {% for key, label, color in [
+          ("lending_policy", "Lending Credit Policy", "blue"),
+          ("kyc_policy", "KYC Policy", "cyan"),
+          ("aml_policy", "AML Transaction Policy", "orange"),
+          ("sanctions_policy", "Sanctions Screening", "red"),
+        ] %}
+        <button onclick="loadPolicy('{{ key }}')"
+          id="nav-{{ key }}"
+          class="w-full text-left px-3 py-2.5 rounded hover:bg-slate-800 transition-colors text-sm text-slate-300 hover:text-white">
+          <div class="font-semibold text-{{ color }}-400">{{ label }}</div>
+          <div class="text-slate-500 text-xs">{{ key }}</div>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Policy Detail -->
+  <div class="lg:col-span-3">
+    <div id="policy-detail" class="bg-slate-900 border border-slate-800 rounded p-6 text-slate-500 text-center">
+      Select a policy to view its definition and compiled system prompt
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let activePolicyKey = null;
+
+async function loadPolicy(key) {
+  // Highlight active nav
+  document.querySelectorAll('#policy-nav button').forEach(b => b.classList.remove('bg-slate-800'));
+  document.getElementById(`nav-${key}`)?.classList.add('bg-slate-800');
+  activePolicyKey = key;
+
+  const el = document.getElementById('policy-detail');
+  el.innerHTML = '<div class="text-slate-500 text-center py-8">Loading policy...</div>';
+
+  const r = await fetch(`/api/governance/policies/${key}`);
+  const data = await r.json();
+
+  if (data.error) {
+    el.innerHTML = `<div class="text-orange-400 text-center py-8">${data.error}<br><span class="text-slate-500 text-sm">Run a workflow first to load policies into the database.</span></div>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="flex items-start justify-between mb-5">
+      <div>
+        <h2 class="text-xl font-bold text-white">${data.policy_key.replace(/_/g, ' ').toUpperCase()}</h2>
+        <div class="text-slate-500 text-sm mt-1">Version ${data.version} · ${data.is_active ? '<span class="text-green-400">Active</span>' : '<span class="text-slate-500">Inactive</span>'} · ${data.change_summary}</div>
+      </div>
+      <span class="text-slate-500 text-xs">${data.created_at ? new Date(data.created_at).toLocaleString() : ''}</span>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-1 mb-4 border-b border-slate-800 pb-0">
+      <button onclick="showTab('compiled')" id="tab-compiled"
+        class="px-4 py-2 text-sm border-b-2 border-blue-500 text-blue-400 -mb-px font-semibold transition-colors">
+        Compiled System Prompt
+      </button>
+      <button onclick="showTab('yaml')" id="tab-yaml"
+        class="px-4 py-2 text-sm border-b-2 border-transparent text-slate-400 hover:text-white -mb-px transition-colors">
+        YAML Source
+      </button>
+    </div>
+
+    <div id="tab-content-compiled">
+      <div class="bg-slate-800 border border-slate-700 rounded p-4">
+        <div class="text-slate-500 text-xs mb-3">This is the exact text sent to Claude as the system prompt for agents governed by this policy:</div>
+        <pre class="text-slate-200 text-xs leading-relaxed whitespace-pre-wrap">${escapeHtml(data.compiled_prompt)}</pre>
+      </div>
+    </div>
+
+    <div id="tab-content-yaml" class="hidden">
+      <div class="bg-slate-800 border border-slate-700 rounded p-4">
+        <div class="text-slate-500 text-xs mb-3">Source YAML policy definition:</div>
+        <pre class="text-slate-200 text-xs leading-relaxed">${escapeHtml(data.yaml_content)}</pre>
+      </div>
+    </div>
+  `;
+}
+
+function showTab(name) {
+  ['compiled', 'yaml'].forEach(t => {
+    const content = document.getElementById(`tab-content-${t}`);
+    const tab = document.getElementById(`tab-${t}`);
+    if (t === name) {
+      content.classList.remove('hidden');
+      tab.className = 'px-4 py-2 text-sm border-b-2 border-blue-500 text-blue-400 -mb-px font-semibold transition-colors';
+    } else {
+      content.classList.add('hidden');
+      tab.className = 'px-4 py-2 text-sm border-b-2 border-transparent text-slate-400 hover:text-white -mb-px transition-colors';
+    }
+  });
+}
+
+function escapeHtml(text) {
+  return (text || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Load first policy by default
+loadPolicy('lending_policy');
+</script>
+{% endblock %}

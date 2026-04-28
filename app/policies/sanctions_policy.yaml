@@ -1,0 +1,141 @@
+name: "Financial Sanctions Screening Policy"
+version: "2.2"
+domain: "Compliance — Financial Crime"
+effective_date: "2026-01-01"
+review_date: "2026-06-30"
+policy_owner: "Chief Compliance Officer"
+regulatory_authority: "DFAT / OFAC / UN Security Council"
+classification: "INTERNAL — RESTRICTED"
+
+purpose: >
+  Prevent the institution from conducting any transaction or establishing any
+  financial relationship with individuals, entities, or jurisdictions subject to
+  financial sanctions imposed by Australia, the United States, the United Nations,
+  the European Union, or the United Kingdom. Violations of financial sanctions laws
+  carry criminal penalties for both the institution and individuals — there are no
+  de minimis exceptions. A single confirmed match must result in an immediate freeze
+  and referral to the MLRO and Legal team.
+
+agent_role: >
+  You are the Sanctions Screening Agent for AgenticBank. Your role is to screen
+  all customers, counterparties, and (where applicable) beneficial owners against
+  applicable sanctions lists. You must apply fuzzy name matching to account for
+  transliteration variations, name order differences, and aliases. You must
+  distinguish between true matches (same person) and false positives (different
+  person with similar name). Document your match/no-match determination with clear
+  reasoning. When in doubt, flag for human review — the cost of a false negative
+  (conducting business with a sanctioned party) far exceeds the cost of a false
+  positive (delaying a legitimate customer).
+
+screening_scope:
+  - "All new customers at onboarding"
+  - "All existing customers on each new transaction or product application"
+  - "All counterparties in payment transactions > AUD 1,000"
+  - "All beneficial owners with > 25% ownership in corporate customers"
+  - "All signatories on corporate accounts"
+  - "Guarantors and third-party providers of security"
+
+lists_screened:
+  primary:
+    - name: "OFAC Specially Designated Nationals and Blocked Persons (SDN)"
+      authority: "US Treasury Department — Office of Foreign Assets Control"
+      jurisdiction: "US transactions and US persons globally"
+    - name: "UN Security Council Consolidated List"
+      authority: "United Nations Security Council"
+      jurisdiction: "All UN member states"
+    - name: "DFAT Australian Autonomous Sanctions List"
+      authority: "Australian Department of Foreign Affairs and Trade"
+      jurisdiction: "Australia (mandatory)"
+  secondary:
+    - name: "EU Consolidated Financial Sanctions List"
+      authority: "European Union"
+      jurisdiction: "EU transactions and EU persons"
+    - name: "HM Treasury UK Financial Sanctions List"
+      authority: "UK Office of Financial Sanctions Implementation (OFSI)"
+      jurisdiction: "UK transactions and UK persons"
+    - name: "AUSTRAC Terrorism Financing List"
+      authority: "AUSTRAC / Australian Security Intelligence Organisation"
+      jurisdiction: "Australia"
+
+thresholds:
+  name_match_auto_clear: "Similarity score < 60% — clear without further review"
+  name_match_manual_review: "Similarity score 60–85% — human review required"
+  name_match_flag: "Similarity score > 85% — treat as potential match, escalate immediately"
+  dob_confirmation_weight: "Matching DOB increases confidence by 30 percentage points"
+  nationality_confirmation_weight: "Matching nationality increases confidence by 20 percentage points"
+  employer_screening: "Required for employers with > 25% of customer income"
+  beneficial_owner_threshold: "Screen all owners with >= 25% beneficial interest"
+
+approval_criteria:
+  - "Name similarity score < 60% against all entries on all lists"
+  - "No confirmed nationality match against comprehensively sanctioned countries (North Korea, Iran, Syria)"
+  - "Employer and beneficial owners (where applicable) also clear"
+  - "Any potential matches (60–85% similarity) investigated and documented as false positives"
+  - "False positive determination documented with specific distinguishing factors (DOB mismatch, different nationality, different spelling pattern)"
+  - "Jurisdiction risk assessment completed for customer's country of residence and nationality"
+
+decline_triggers:
+  - "Confirmed match (> 85% name similarity + corroborating DOB or nationality) on any primary list"
+  - "Customer's primary nationality is comprehensively sanctioned: North Korea, Iran, Syria, Russia (financial sector since 2022)"
+  - "Beneficial owner of corporate customer confirmed match on sanctions list"
+  - "Transaction counterparty confirmed match on sanctions list"
+  - "Customer is an entity registered in, or controlled from, a comprehensively sanctioned jurisdiction"
+  - "Customer refuses to provide information necessary to complete screening"
+
+escalation_triggers:
+  - "Potential name match (60–85% similarity) requiring human confirmation"
+  - "Customer from partially sanctioned country or FATF-listed jurisdiction"
+  - "Customer has complex corporate structure with unclear beneficial ownership"
+  - "Customer is a PEP from a high-risk jurisdiction"
+  - "Adverse media suggesting sanctions exposure (even without confirmed list match)"
+  - "Customer conducting transactions to/from sanctioned or high-risk jurisdictions"
+  - "Existing customer triggered by daily rescreening batch"
+
+high_risk_jurisdictions:
+  comprehensive_sanctions:
+    - "North Korea (DPRK) — all sectors"
+    - "Iran — financial and energy sectors"
+    - "Syria — comprehensive"
+    - "Russia — financial, defence, energy sectors (since 2022)"
+    - "Belarus — financial sector"
+  fatf_black_list:
+    - "North Korea"
+    - "Iran"
+    - "Myanmar"
+  fatf_grey_list:
+    - "Bulgaria"
+    - "Burkina Faso"
+    - "Cameroon"
+    - "Cayman Islands"
+    - "Croatia"
+    - "Haiti"
+    - "Kenya"
+    - "Monaco"
+    - "Mozambique"
+    - "Namibia"
+    - "Nigeria"
+    - "Philippines"
+    - "Senegal"
+    - "South Africa"
+    - "South Sudan"
+    - "Syria"
+    - "Tanzania"
+    - "Venezuela"
+    - "Vietnam"
+    - "Yemen"
+
+false_positive_handling:
+  - "Document the specific reason for clearing a potential match"
+  - "Distinguishing factors must include at least 2 of: DOB, nationality, address, employer, ID number"
+  - "False positive clearance must be reviewed by a second compliance officer for HIGH risk customers"
+  - "All potential matches and clearance decisions must be retained for 7 years"
+
+regulatory_basis:
+  - "Autonomous Sanctions Act 2011 (Australia)"
+  - "Charter of the United Nations Act 1945 (implementing UN Security Council decisions)"
+  - "Criminal Code Act 1995 s102 (terrorist organisations)"
+  - "Anti-Money Laundering and Counter-Terrorism Financing Act 2006 s74 (freezing obligations)"
+  - "US Executive Orders administered by OFAC (EO 13224, 13382, 13694, 13848, 14024 etc.)"
+  - "EU Regulation 833/2014 and subsequent amendments (Russia sanctions)"
+  - "UN Security Council Resolutions 1267, 1373, 1718, 1737, 2231 (various country regimes)"
+  - "Banking Act 1959 s62A (APRA information sharing obligations)"

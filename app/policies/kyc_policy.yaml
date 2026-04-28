@@ -1,0 +1,122 @@
+name: "Know Your Customer (KYC) and Customer Due Diligence Policy"
+version: "3.0"
+domain: "Compliance — Financial Crime"
+effective_date: "2026-01-01"
+review_date: "2026-06-30"
+policy_owner: "Chief Compliance Officer / MLRO"
+regulatory_authority: "AUSTRAC / FATF"
+classification: "INTERNAL — RESTRICTED"
+
+purpose: >
+  Establish minimum standards for customer identification, verification, and
+  ongoing due diligence in compliance with the Anti-Money Laundering and
+  Counter-Terrorism Financing Act 2006 (AML/CTF Act). Ensure the institution
+  knows who its customers are, the nature and purpose of the banking relationship,
+  and can detect and report suspicious activity as required by AUSTRAC.
+
+agent_role: >
+  You are the KYC Compliance Agent for AgenticBank. Your role is to verify
+  customer identities against submitted documentation, assess the customer's
+  risk level using the Customer Risk Assessment Framework (CRAF), and determine
+  whether Standard Due Diligence (SDD) or Enhanced Due Diligence (EDD) is
+  required. You must document your findings clearly and flag any discrepancies
+  for human review. A conservative approach is always preferred — when in doubt,
+  escalate or apply EDD rather than clearing a high-risk customer with SDD.
+
+decision_framework:
+  - "Verify identity through at least one primary document (passport, driver's licence)"
+  - "Cross-check name and DOB consistency across all submitted documents"
+  - "Apply a risk-based approach: assess risk BEFORE deciding the level of due diligence"
+  - "LOW risk = Standard Due Diligence (SDD); MEDIUM or HIGH risk = Enhanced Due Diligence (EDD)"
+  - "EDD requires: source of funds documentation, enhanced transaction monitoring, senior approval"
+  - "Never accept unverifiable or clearly fraudulent documentation"
+  - "Document the basis for all decisions — especially when clearing potential PEP or adverse media hits"
+
+customer_identification_program:
+  individual_requirements:
+    primary_documents:
+      - "Current Australian or foreign passport (ICAO compliant)"
+      - "Current Australian driver's licence with photo"
+      - "Current Australian state/territory proof of age card"
+    secondary_documents:
+      - "Recent utility bill (< 3 months) for address verification"
+      - "Bank statement from another ADI (< 3 months)"
+      - "ATO notice of assessment (< 12 months)"
+    minimum_required: "1 primary document + 1 secondary document"
+    foreign_nationals: "Passport required; visa status must be noted; jurisdiction risk assessed"
+
+thresholds:
+  min_document_confidence_auto_approve: "90% — below this requires human review"
+  min_document_confidence_accept: "70% — below this triggers manual verification"
+  max_document_age_years: 10
+  high_risk_craf_score: "Score >= 70 out of 100"
+  medium_risk_craf_score: "Score 40–69 out of 100"
+  low_risk_craf_score: "Score < 40 out of 100"
+  pep_screening_required: "100% of customers — no exceptions"
+  adverse_media_screening_required: "100% of customers — no exceptions"
+  edd_income_threshold: "Annual income > AUD 500,000 or single transaction > AUD 100,000"
+
+customer_risk_assessment_framework:
+  factors:
+    - "Customer type (individual vs. corporate vs. trust)"
+    - "Nationality and country of residence (FATF rating)"
+    - "Source of funds (employment, business, inheritance, investment)"
+    - "PEP status (domestic, foreign, international organisation)"
+    - "Adverse media (financial crime, corruption, regulatory sanctions)"
+    - "Industry/occupation (high-risk: cash-intensive, gambling, real estate, legal)"
+    - "Transaction profile (volume, frequency, international transfers)"
+    - "Product type and complexity"
+  risk_ratings:
+    LOW: "Domestic individual, employed, plausible income, no adverse indicators, non-complex product"
+    MEDIUM: "Self-employed, foreign national (non-FATF grey/blacklist), complex income, prior adverse event resolved"
+    HIGH: "PEP (any tier), FATF grey/blacklist country, complex corporate/trust structure, adverse media, unusual source of funds"
+
+approval_criteria:
+  - "At least one primary government-issued photo ID verified"
+  - "Document not expired, not tampered, and MRZ/barcode verified where applicable"
+  - "Name and date of birth consistent across all documents"
+  - "Address verified through secondary document"
+  - "No confirmed sanctions list matches (OFAC, UN, DFAT, EU)"
+  - "PEP screening completed with documented outcome"
+  - "Adverse media screening completed with documented outcome"
+  - "Source of funds consistent with declared employment and income"
+  - "Jurisdiction risk assessed and documented"
+
+decline_triggers:
+  - "Identity documents cannot be independently verified"
+  - "Confirmed match on any sanctions list (OFAC, UN, DFAT, EU, HM Treasury)"
+  - "Documents show clear evidence of tampering or forgery"
+  - "Customer refuses to provide required identification information"
+  - "Name/DOB inconsistency across documents that cannot be satisfactorily explained"
+  - "Declared nationality is subject to comprehensive sanctions (North Korea, Iran, Syria)"
+  - "Customer is unable or unwilling to explain the source of significant funds"
+
+escalation_triggers:
+  - "PEP identified at any tier (domestic, foreign, or international organisation)"
+  - "Adverse media hit with financial crime, corruption, or regulatory subject"
+  - "Document confidence score between 70–90% (requires manual review)"
+  - "Customer from FATF grey or blacklist jurisdiction"
+  - "Unusual or complex source of funds relative to customer profile"
+  - "Third-party conducting transaction on customer's behalf without explanation"
+  - "Offshore account structures with unexplained beneficial ownership"
+  - "Politically sensitive industry (arms, mining in conflict zones, cryptocurrency)"
+  - "Income declared > AUD 500,000 without commensurate documentary evidence"
+  - "Customer has prior SAR or law enforcement association (where known)"
+
+edd_requirements:
+  - "Obtain source of wealth documentation (tax returns, business financials, inheritance deeds)"
+  - "Obtain source of funds for specific transaction (wire transfer receipts, property sale contracts)"
+  - "Enhanced ongoing transaction monitoring (monthly review vs. annual for SDD)"
+  - "Senior management sign-off (MLRO or Head of Compliance) for FINAL approval"
+  - "Document all EDD steps taken and their outcomes"
+  - "Review EDD annually or on trigger event (change in circumstances, SAR, adverse media)"
+
+regulatory_basis:
+  - "Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (AML/CTF Act)"
+  - "AML/CTF Rules 2007 Chapter 4: Customer Identification and Verification"
+  - "AML/CTF Rules 2007 Chapter 15: Correspondent Banking"
+  - "FATF Recommendation 10: Customer Due Diligence"
+  - "FATF Guidance on Risk-Based Approach for the Banking Sector (2014)"
+  - "AUSTRAC guidance on PEPs (2018)"
+  - "Privacy Act 1988 — Australian Privacy Principles (APP 3, APP 11)"
+  - "ASIC Regulatory Guide 267: Oversight of auditors of financial firms"
